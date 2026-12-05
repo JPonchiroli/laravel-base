@@ -9,6 +9,8 @@ use Jponchiroli\LaravelBase\Docs\OpenApiBuilder;
 
 class MakeDomainCommand extends Command
 {
+    use EnsuresApiRoutes;
+
     protected $signature = 'make:domain {name : Entity name, e.g. Post}
         {--no-routes : Do not register the routes in routes/api.php}
         {--no-docs : Do not generate the OpenAPI classes in app/Docs}
@@ -113,9 +115,9 @@ class MakeDomainCommand extends Command
     {
         $path = base_path('routes/api.php');
 
-        if (! $files->exists($path)) {
-            $this->warn('routes/api.php not found. Run php artisan laravel-base:install.');
+        $this->ensureApiRoutes($files);
 
+        if (! $files->exists($path)) {
             return;
         }
 

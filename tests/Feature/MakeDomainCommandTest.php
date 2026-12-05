@@ -32,6 +32,10 @@ class MakeDomainCommandTest extends TestCase
 
         $this->files = new Filesystem;
         $this->removeGenerated();
+
+        // make:domain would otherwise run the real install:api when another test removed the file
+        $this->files->ensureDirectoryExists(base_path('routes'));
+        $this->files->put(base_path('routes/api.php'), "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n");
     }
 
     protected function tearDown(): void
