@@ -27,7 +27,10 @@ flowchart TD
     Next -- done --> Routes{"--no-routes or generate_routes=false?"}
     Routes -- yes --> End["done"]
     Routes -- no --> RoutesFile{"routes/api.php exists?"}
-    RoutesFile -- no --> WarnRoutes["warn: run laravel-base:install"]
+    RoutesFile -- no --> InstallApi["run install:api"]
+    InstallApi --> Created{"routes/api.php created?"}
+    Created -- no --> WarnRoutes["warn: routes/api.php was not created"]
+    Created -- yes --> Registered
     RoutesFile -- yes --> Registered{"controller already referenced?"}
     Registered -- yes --> WarnReg["warn: Routes already registered"]
     Registered -- no --> Import["add use import (alphabetical)"]
@@ -59,7 +62,7 @@ Requests and DTOs live in one folder per domain, with the folder name as the las
 
 ## Routes
 
-When `routes/api.php` exists and the controller is not referenced yet, the command:
+When `routes/api.php` is missing, the command first runs `install:api` to create it (and warns if the file is still missing). Then, when the controller is not referenced yet, it:
 
 1. adds `use App\Http\Controllers\ProductController;` to the import block at the top of the file, in alphabetical position (or right after `<?php` when the file has no imports), keeping the file's line endings;
 2. appends the route block from `routes.stub`: prefix `{config route_prefix}/{kebab-case plural}`, six routes (`index`, `show`, `store`, `update`, `patch`, `destroy`) written as `ProductController::class`.
