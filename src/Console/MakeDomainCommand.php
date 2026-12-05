@@ -129,13 +129,34 @@ class MakeDomainCommand extends Command
             return;
         }
 
+        $contents = $files->get($path);
+        $grouped = str_contains($contents, self::ROUTES_MARKER);
+        $prefix = trim((string) config('laravel-base.route_prefix'), '/');
+
         $replacements += [
-            '{{ prefix }}' => trim((string) config('laravel-base.route_prefix'), '/'),
+            // shortcut: files without the marker (before v0.2.2) keep the old layout with the full prefix, drop it in the next major
+            '{{ prefix }}' => $grouped || $prefix === '' ? '' : "{$prefix}/",
             '{{ route }}' => Str::kebab(Str::plural($name)),
         ];
 
-        $files->put($path, $this->addImport($files->get($path), $controller));
-        $files->append($path, strtr($files->get($this->stubPath('routes.stub')), $replacements));
+        $block = strtr($files->get($this->stubPath('routes.stub')), $replacements);
+        $contents = $this->addImport($contents, $controller);
+
+        if (! $grouped) {
+            $files->put($path, $contents);
+            $files->append($path, $block);
+        } else {
+            $eol = str_contains($contents, "\r\n") ? "\r\n" : "\n";
+            $block = preg_replace('/^(?=.)/m', '    ', str_replace("\r\n", "\n", rtrim($block)));
+            $block = str_replace("\n", $eol, $block);
+
+            $files->put($path, preg_replace_callback(
+                '/^[ \t]*'.preg_quote(self::ROUTES_MARKER, '/').'/m',
+                fn (array $match) => $block.$eol.$eol.$match[0],
+                $contents,
+                1,
+            ));
+        }
 
         $this->info('Routes registered in routes/api.php');
     }

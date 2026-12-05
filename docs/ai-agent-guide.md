@@ -33,10 +33,10 @@ The command is idempotent: it never overwrites an existing file (it prints `Alre
 | `app/Http/Requests/Product/ProductPatchRequest.php` | rules: empty, fill them |
 | `app/Http/Requests/Product/ProductDeleteRequest.php` | ready |
 
-It also appends to `routes/api.php` an import (`use App\Http\Controllers\ProductController;`) and this block (prefix `v1`, route name is the kebab-case plural):
+It also appends to `routes/api.php` an import (`use App\Http\Controllers\ProductController;`) and this block, inside the shared `Route::prefix('v1')` group (route name is the kebab-case plural):
 
 ```php
-Route::prefix('v1/products')->group(function () {
+Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'index']);
     Route::get('{id}', [ProductController::class, 'show']);
     Route::post('/', [ProductController::class, 'store']);

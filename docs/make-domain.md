@@ -34,7 +34,7 @@ flowchart TD
     RoutesFile -- yes --> Registered{"controller already referenced?"}
     Registered -- yes --> WarnReg["warn: Routes already registered"]
     Registered -- no --> Import["add use import (alphabetical)"]
-    Import --> Append["append route block"]
+    Import --> Append["insert the block in the shared group (or append it, file without the marker)"]
 ```
 
 ## Generated files
@@ -65,7 +65,9 @@ Requests and DTOs live in one folder per domain, with the folder name as the las
 When `routes/api.php` is missing, the command first runs `install:api` to create it (and warns if the file is still missing). Then, when the controller is not referenced yet, it:
 
 1. adds `use App\Http\Controllers\ProductController;` to the import block at the top of the file, in alphabetical position (or right after `<?php` when the file has no imports), keeping the file's line endings;
-2. appends the route block from `routes.stub`: prefix `{config route_prefix}/{kebab-case plural}`, six routes (`index`, `show`, `store`, `update`, `patch`, `destroy`) written as `ProductController::class`.
+2. inserts the route block from `routes.stub` inside the shared `Route::prefix('v1')->group(...)`, right before the `// laravel-base:routes` marker: prefix `{kebab-case plural}`, six routes (`index`, `show`, `store`, `update`, `patch`, `destroy`) written as `ProductController::class`.
+
+A `routes/api.php` created by the package (`make:domain` or `laravel-base:install`) already holds that `route_prefix` group, so every domain goes inside the same one. A file without the marker (created by an older version or by hand) keeps the old layout: the block is appended at the end with the full prefix (`v1/products`).
 
 Running the command twice never duplicates the import or the routes.
 
@@ -105,7 +107,7 @@ Files in `stubs/laravel-base/` (in your project) win over the package ones, stub
 | `{{ namespace }}` | Application root namespace | `App` |
 | `{{ class }}` | Normalized entity name | `Product` |
 | `{{ plural }}` | camelCase plural, used for the list variable | `products` |
-| `{{ prefix }}` | `route_prefix` config (routes stub only) | `v1` |
+| `{{ prefix }}` | `route_prefix` config plus `/`, empty inside the shared group (routes stub only) | `v1/` |
 | `{{ route }}` | kebab-case plural (routes stub only) | `products` |
 
 ## Idempotency and re-running

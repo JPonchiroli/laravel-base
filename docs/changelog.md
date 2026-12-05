@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- `routes/api.php` is created with a shared `Route::prefix('v1')` group (marker `// laravel-base:routes`) and `make:domain` registers each domain inside it. A file without the marker keeps the old layout. The `{{ prefix }}` placeholder of `routes.stub` now carries its own trailing `/` and is empty inside the group; published stubs written as `{{ prefix }}/{{ route }}` still work.
 - `make:domain` creates `routes/api.php` (through `install:api`) when it is missing, before registering the routes of the domain, instead of only warning. It warns when the file is still missing afterwards. `--no-routes` and `generate_routes` off leave the file untouched.
 
 ### Added

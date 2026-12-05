@@ -33,7 +33,7 @@ Class: `MakeDomainCommand`.
 | `--no-docs` | Do not generate the OpenAPI classes in `app/Docs` |
 | `--no-migration` | Do not create the migration of the domain |
 
-When `routes/api.php` is missing, the command creates it through `install:api` before registering the routes. Details: [make-domain.md](make-domain.md).
+When `routes/api.php` is missing, the command creates it through `install:api`, adds the shared `v1` group and then registers the routes inside it. Details: [make-domain.md](make-domain.md).
 
 ## `domain:docs`
 

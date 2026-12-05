@@ -334,6 +334,55 @@ APP_KEY=stolen'],
     }
 
     #[Test]
+    public function a_created_routes_file_gets_the_shared_prefix_group(): void
+    {
+        $this->files->delete(base_path('routes/api.php'));
+        $files = $this->files;
+        Artisan::command('install:api', fn () => $files->put(base_path('routes/api.php'), "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n"));
+
+        $this->artisan('laravel-base:install')->assertSuccessful();
+
+        $routes = $this->files->get(base_path('routes/api.php'));
+
+        $this->assertStringContainsString("Route::prefix('v1')->group(function () {\n    // laravel-base:routes\n});", $routes);
+        $this->assertValidPhp(base_path('routes/api.php'));
+    }
+
+    #[Test]
+    public function domains_share_the_same_prefix_group(): void
+    {
+        $this->files->delete(base_path('routes/api.php'));
+        $files = $this->files;
+        Artisan::command('install:api', fn () => $files->put(base_path('routes/api.php'), "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n"));
+
+        $this->artisan('make:domain', ['name' => 'BlogPost'])->assertSuccessful();
+        $this->artisan('make:domain', ['name' => 'Author'])->assertSuccessful();
+        $this->artisan('make:domain', ['name' => 'Author'])->assertSuccessful();
+
+        $routes = $this->files->get(base_path('routes/api.php'));
+
+        $this->assertSame(1, substr_count($routes, "Route::prefix('v1')"));
+        $this->assertSame(1, substr_count($routes, "Route::prefix('blog-posts')"));
+        $this->assertSame(1, substr_count($routes, "Route::prefix('authors')"));
+        $this->assertSame(1, substr_count($routes, 'use App\Http\Controllers\AuthorController;'));
+        $this->assertStringNotContainsString("prefix('v1/", $routes);
+        $this->assertLessThan(strpos($routes, '// laravel-base:routes'), strpos($routes, "Route::prefix('authors')"));
+        $this->assertStringContainsString("    Route::prefix('authors')->group(function () {\n        Route::get('/'", $routes);
+        $this->assertValidPhp(base_path('routes/api.php'));
+    }
+
+    #[Test]
+    public function a_routes_file_without_the_marker_keeps_the_full_prefix(): void
+    {
+        $this->artisan('make:domain', ['name' => 'BlogPost'])->assertSuccessful();
+
+        $routes = $this->files->get(base_path('routes/api.php'));
+
+        $this->assertStringContainsString("Route::prefix('v1/blog-posts')", $routes);
+        $this->assertStringNotContainsString('// laravel-base:routes', $routes);
+    }
+
+    #[Test]
     public function make_domain_does_not_run_install_api_when_the_routes_file_exists(): void
     {
         Artisan::command('install:api', fn () => $this->fail('install:api must not run'));
