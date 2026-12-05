@@ -9,6 +9,9 @@ use Illuminate\Filesystem\Filesystem;
  */
 trait EnsuresApiRoutes
 {
+    /** Marks where `make:domain` inserts the routes of each domain, inside the shared prefix group. */
+    protected const ROUTES_MARKER = '// laravel-base:routes';
+
     protected function ensureApiRoutes(Filesystem $files): void
     {
         if ($files->exists(base_path('routes/api.php'))) {
@@ -19,6 +22,16 @@ trait EnsuresApiRoutes
 
         if (! $files->exists(base_path('routes/api.php'))) {
             $this->warn('routes/api.php was not created. Run php artisan install:api manually.');
+
+            return;
         }
+
+        $prefix = trim((string) config('laravel-base.route_prefix'), '/');
+        $marker = self::ROUTES_MARKER;
+
+        $files->append(
+            base_path('routes/api.php'),
+            "\nRoute::prefix('{$prefix}')->group(function () {\n    {$marker}\n});\n",
+        );
     }
 }
