@@ -18,7 +18,7 @@ Idempotent: running it again changes nothing that is already in place.
 | 1 | Publishes `config/laravel-base.php` (tag `laravel-base-config`) |
 | 2 | With `--with-lang`, publishes the translations to `lang/vendor/laravel-base` |
 | 3 | With `--with-agents`, publishes the AI agent guide to `AGENTS.md` (never overwrites an existing one) |
-| 4 | If `routes/api.php` is missing, runs `install:api` (Laravel Sanctum and its migration); warns if the file is still missing |
+| 4 | If `routes/api.php` is missing, runs `install:api` (Laravel Sanctum and its migration) and adds the shared `route_prefix` group; warns if the file is still missing |
 | 5 | Creates `app/Http/Controllers/Controller.php` (abstract) when missing |
 | 6 | Sets `APP_LOCALE` and `APP_FALLBACK_LOCALE` in `.env` and `.env.example` (whichever exist), replacing existing values |
 
@@ -39,7 +39,7 @@ Locale values must look like a locale code (`en`, `pt_BR`, `es-MX`); anything el
 | Key | Default | Effect |
 |---|---|---|
 | `exception_handler` | `true` | Registers the standardized JSON error responses for `api/*` and JSON requests |
-| `route_prefix` | `v1` | Prefix used by generated routes (`v1/products`) |
+| `route_prefix` | `v1` | Prefix of the shared route group created in `routes/api.php` (`v1`, so `v1/products`) |
 | `generate_routes` | `true` | `make:domain` registers routes unless `--no-routes` is passed |
 | `swagger` | `enabled: APP_ENV != production`, `route: docs`, `middleware: []`, `title: APP_NAME` | Serves Swagger UI at `/{route}` by scanning the `OA` attribute classes in `app/Docs` (requires `zircote/swagger-php`, installed with the package). Off in production by default because it lists every endpoint; set `enabled` to `true` there only together with `middleware` (e.g. `['auth:sanctum']`) |
 
