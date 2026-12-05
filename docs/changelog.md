@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- `make:domain` creates `routes/api.php` (through `install:api`) when it is missing, before registering the routes of the domain, instead of only warning. It warns when the file is still missing afterwards. `--no-routes` and `generate_routes` off leave the file untouched.
+
 ### Added
 - `make:domain` writes swagger-php (`OA` attributes) classes in `app/Docs/`: `SchemaDocs` (tags and the shared `Error`, `ValidationError` and `Message` schemas) and one `{Name}Docs` per domain (endpoints, model, payload and response schemas; payloads from the Request rules, model from the table columns); `--no-docs` skips it.
 - `domain:docs` command: rewrites the `{Name}Docs` class of one or every domain, reading the table through the model connection and warning when the table is missing.

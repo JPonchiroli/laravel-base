@@ -16,5 +16,6 @@ Technical documentation of `jponchiroli/laravel-base`. New to the package? Start
 | 10 | [testing.md](testing.md) | How the package itself is tested |
 | 11 | [ai-agent-guide.md](ai-agent-guide.md) | Template for AI agents working in a project that uses the package |
 | 12 | [changelog.md](changelog.md) | Release history and what is planned next |
+| 13 | [commands.md](commands.md) | Every Artisan command of the package, with arguments and options |
 
 Diagrams use [Mermaid](https://mermaid.js.org/), which GitHub renders natively.

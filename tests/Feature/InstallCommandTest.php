@@ -322,12 +322,46 @@ APP_KEY=stolen'],
     }
 
     #[Test]
-    public function make_domain_warns_when_the_routes_file_is_missing(): void
+    public function make_domain_creates_the_routes_file_when_missing(): void
     {
         $this->files->delete(base_path('routes/api.php'));
+        $files = $this->files;
+        Artisan::command('install:api', fn () => $files->put(base_path('routes/api.php'), "<?php\n"));
+
+        $this->artisan('make:domain', ['name' => 'Note'])->assertSuccessful();
+
+        $this->assertStringContainsString('NoteController::class', $this->files->get(base_path('routes/api.php')));
+    }
+
+    #[Test]
+    public function make_domain_does_not_run_install_api_when_the_routes_file_exists(): void
+    {
+        Artisan::command('install:api', fn () => $this->fail('install:api must not run'));
+
+        $this->artisan('make:domain', ['name' => 'Note'])->assertSuccessful();
+    }
+
+    #[Test]
+    public function make_domain_without_routes_does_not_create_the_routes_file(): void
+    {
+        $this->files->delete(base_path('routes/api.php'));
+        Artisan::command('install:api', fn () => $this->fail('install:api must not run'));
+
+        $this->artisan('make:domain', ['name' => 'Note', '--no-routes' => true])->assertSuccessful();
+
+        $this->assertFileDoesNotExist(base_path('routes/api.php'));
+    }
+
+    #[Test]
+    public function make_domain_warns_and_continues_when_install_api_fails(): void
+    {
+        $this->files->delete(base_path('routes/api.php'));
+        Artisan::command('install:api', fn () => null);
 
         $this->artisan('make:domain', ['name' => 'Note'])
-            ->expectsOutputToContain('routes/api.php not found')
+            ->expectsOutputToContain('routes/api.php was not created')
             ->assertSuccessful();
+
+        $this->assertFileExists(app_path('Http/Controllers/NoteController.php'));
     }
 }

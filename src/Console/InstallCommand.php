@@ -7,6 +7,8 @@ use Illuminate\Filesystem\Filesystem;
 
 class InstallCommand extends Command
 {
+    use EnsuresApiRoutes;
+
     protected $signature = 'laravel-base:install
         {--locale=pt_BR : Default application locale}
         {--fallback=en : Fallback locale}
@@ -60,19 +62,6 @@ class InstallCommand extends Command
         $this->info('Done. Next step: php artisan make:domain EntityName');
 
         return self::SUCCESS;
-    }
-
-    protected function ensureApiRoutes(Filesystem $files): void
-    {
-        if ($files->exists(base_path('routes/api.php'))) {
-            return;
-        }
-
-        $this->call('install:api', ['--no-interaction' => true]);
-
-        if (! $files->exists(base_path('routes/api.php'))) {
-            $this->warn('routes/api.php was not created. Run php artisan install:api manually.');
-        }
     }
 
     protected function ensureBaseController(Filesystem $files): void
